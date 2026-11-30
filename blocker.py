@@ -16,7 +16,6 @@ def is_admin():
         return False
 
 def request_admin():
-    """Перезапускает скрипт с правами администратора."""
     if not is_admin():
         ctypes.windll.shell32.ShellExecuteW(
             None, "runas", sys.executable, " ".join(sys.argv), None, 1
@@ -33,7 +32,6 @@ def restore_hosts():
         os.remove(BACKUP_PATH)
 
 def block_sites(domains):
-    """Добавляет домены в hosts, блокируя их."""
     backup_hosts()
     with open(HOSTS_PATH, "r", encoding="utf-8", errors="ignore") as f:
         content = f.read()
@@ -58,7 +56,6 @@ def block_sites(domains):
     subprocess.run(["ipconfig", "/flushdns"], capture_output=True)
 
 def unblock_sites():
-    """Убирает наш блок из hosts."""
     if not os.path.exists(HOSTS_PATH):
         return
     with open(HOSTS_PATH, "r", encoding="utf-8", errors="ignore") as f:
@@ -75,9 +72,7 @@ def unblock_sites():
             f.write(content.rstrip() + "\n")
         subprocess.run(["ipconfig", "/flushdns"], capture_output=True)
 
-
 class ProcessKiller(threading.Thread):
-    """Фоновый поток, который убивает нежелательные процессы."""
     def __init__(self, process_names, stop_event):
         super().__init__(daemon=True)
         self.process_names = [p.lower() for p in process_names]
